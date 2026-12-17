@@ -102,6 +102,7 @@ Utan WPML behandlas allt som svenska.
 | `cyklavandra-meny.php` | Gemensam meny Cykla&Vandra – kopieras oförändrad från `bokningsformular` |
 | `uninstall.php` | Tar bort optioner och cron-jobb |
 | `tests/run.php` | Enhetstester: `php tests/run.php` |
+| `tests/local/` | Provkörning i lokal WordPress med SQLite (se `tests/local/README.md`) |
 
 ## Ny version
 
