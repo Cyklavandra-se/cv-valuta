@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <rect width="256" height="256" rx="48" fill="#2f5d46"/>
+  <!-- berg i bakgrunden, som i de andra ikonerna -->
+  <path d="M0 206 L64 128 L96 164 L136 112 L256 236 L256 208 L256 256 L0 256 Z" fill="#e9efe9" fill-opacity=".22"/>
+  <!-- växlingspilar -->
+  <path d="M70 92 A66 66 0 0 1 182 70" stroke="#c8692c" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <path d="M168 44 L196 72 L160 84 Z" fill="#c8692c"/>
+  <path d="M186 164 A66 66 0 0 1 74 186" stroke="#c8692c" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <path d="M88 212 L60 184 L96 172 Z" fill="#c8692c"/>
+  <!-- mynt -->
+  <circle cx="98" cy="118" r="40" fill="#f4c27a" stroke="#ffffff" stroke-width="6"/>
+  <text x="98" y="132" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="700" text-anchor="middle" fill="#2f5d46">kr</text>
+  <circle cx="158" cy="140" r="40" fill="#e9efe9" stroke="#ffffff" stroke-width="6"/>
+  <text x="158" y="155" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" text-anchor="middle" fill="#2f5d46">€</text>
+</svg>
