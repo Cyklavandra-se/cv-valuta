@@ -60,6 +60,12 @@ release-workflow). Vid tveksamhet: gör som där.
 - Testchecklistan i `SPEC.md` är inte genomgången på sajten (Avada, mobil, riktiga resesidor).
 - Priserna på de 10–12 självguidade resorna är inte utbytta mot kortkoden än.
 
+## Resehubben
+
+Resehubben (repot `Cyklavandra-se/resehubb`, Google Apps Script) skapar och prisuppdaterar resesidorna.
+Dess `CLAUDE.md` har avsnittet "Priser i SEK, NOK och DKK: valutapluginet (`[pris]`)" om hur den ska skriva
+och läsa kortkoden. Ändras kortkodens syntax eller beteende här: uppdatera det avsnittet också.
+
 ## Regler
 
 - Vid sidvisning får inga externa anrop göras.
