@@ -34,8 +34,13 @@ Visning per språk (WPML):
 - Samma valuta som besökarens: bara priset, `12 950 SEK`.
 - Annars: priset och omräkningen, `12 950 SEK (≈ 13 500 NOK)`.
 - Omräkningen avrundas till närmaste 10 (EUR) eller 100 (SEK, NOK, DKK).
-- Tusentalsavgränsare är hårt mellanslag, utom på engelska där det är kommatecken.
-  Euro skrivs `1 130 €`, på engelska `€1,130`.
+- Talformat per språk:
+
+  | Språk | Exempel |
+  |---|---|
+  | svenska, norska, danska, finska, isländska och övriga | `12 950 SEK`, `1 130 €` (hårt mellanslag) |
+  | engelska | `12,950 SEK`, `€1,130` |
+  | tyska, spanska, katalanska | `12.950 SEK`, `1.130 €` |
 - Finns inga kurser visas bara resans pris. Sidan går aldrig sönder.
 
 ### `[pris_info]`
@@ -48,6 +53,9 @@ En kort förklaring på sidans språk, t.ex. *"Resan faktureras i SEK. Beloppet 
 är en ungefärlig omräkning enligt Europeiska centralbankens dagskurs."* Visas bara när en
 omräkning visas (alltså inte på svenska sidan för en svensk resa). Lägg den under prisrutan.
 `visning="under"` ger texten för det läget ("under priset").
+
+Inbyggda texter finns på svenska, norska, danska, engelska, tyska, spanska och katalanska.
+Andra språk får den engelska texten tills en egen text skrivs in under inställningarna.
 
 ### CSS-klasser
 
@@ -77,7 +85,8 @@ cron-jobb hos one.com som anropar `https://cyklavandra.se/wp-cron.php` varje nat
 - Standardvisning (parentes eller under), avrundning per valuta.
 - Besökarens valuta per språk. Språken hämtas från WPML; nya språk får valutan för
   "Alla andra språk" tills du väljer något annat.
-- Egna texter till `[pris_info]` på svenska, norska, danska och engelska (övriga språk).
+- Egna texter till `[pris_info]` per språk: de inbyggda språken plus alla aktiva WPML-språk.
+  Ett språk utan inbyggd text (t.ex. franska) får engelska tills fälten fylls i.
 
 ## Installation
 
@@ -114,4 +123,5 @@ Utan WPML behandlas allt som svenska.
 
 ## Versioner
 
+- **1.1.0** – Tyska, spanska och katalanska: egen text för informationsraden och talformat med punkt (`12.950 SEK (≈ 1.180 €)`). Varje aktivt WPML-språk utan inbyggd text får egna fält för informationsraden under Valutakurser; tomma fält ger engelska som förut.
 - **1.0.0** – Första versionen: kortkoderna `[pris]` och `[pris_info]`, besökarens valuta efter WPML-språk, kurser från ECB varje natt (reserv Frankfurter), adminsidan Cykla & Vandra → Valutakurser med förhandsvisning, automatiska uppdateringar från GitHub.

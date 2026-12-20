@@ -13,7 +13,8 @@ release-workflow). Vid tveksamhet: gör som där.
 
 - `includes/core.php` – rena funktioner utan WordPress (testas av `tests/run.php`):
   `cv_valuta_parse_amount`, `cv_valuta_convert` (kurser per euro, korskurs via EUR),
-  `cv_valuta_round`, `cv_valuta_format` (NBSP-tusental, engelska kommatecken och `€1,130`),
+  `cv_valuta_round`, `cv_valuta_format` (talformat från `cv_valuta_number_style`: NBSP-tusental som standard,
+  engelska kommatecken och `€1,130`, tyska/spanska/katalanska punkt; filtret `cv_valuta_talformat`),
   `cv_valuta_visitor_currency` (karta språk → valuta, `*` = övriga), `cv_valuta_build`,
   `cv_valuta_info_text`, `cv_valuta_parse_ecb`, `cv_valuta_parse_frankfurter`.
 - `includes/rates.php` – `cv_valuta_fetch_rates()` (ECB, reserv Frankfurter), cron-hooken
@@ -36,9 +37,14 @@ release-workflow). Vid tveksamhet: gör som där.
   `sprak` har standard `sv=SEK, no=NOK, nb=NOK, da=DKK, *=EUR`; `sv_SE`/`pt-br` normaliseras och faller
   tillbaka på basspråket och sedan `*`. Adminsidan listar WPML:s aktiva språk; koder som inte är aktiva
   (t.ex. `nb`) ligger i textrutan "Fler språkkoder".
-- **Informationsraden** har texter för sv, no (även nb/nn) och da; alla andra språk (fi, is, en …) får den
-  engelska. Två varianter per språk: `parentes` och `under`. Egna texter sparas bara om de skiljer sig från
-  de inbyggda. Utdata: `<span class="cv-pris-info">`.
+- **Informationsraden** har inbyggda texter för sv, no (även nb/nn), da, en, de, es och ca
+  (`cv_valuta_default_info_texts`). Andra språk (fi, is, fr …) får engelska, eller sin egen text om den är ifylld
+  i inställningarna (`cv_valuta_info_lang( $lang, $custom )`). Adminsidan visar fält för de inbyggda språken plus
+  alla aktiva WPML-språk (`cv_valuta_info_langs`). Två varianter per språk: `parentes` och `under`. Egna texter
+  sparas bara om de skiljer sig från de inbyggda. Utdata: `<span class="cv-pris-info">`.
+- **Nytt språk på sajten:** valutan blir den för "Alla andra språk" (EUR) och väljs annars under Valutakurser.
+  Talformatet är NBSP om språket inte finns i `cv_valuta_number_style`; lägg till det där om språket skriver
+  tal annorlunda (och ett test i `tests/run.php`).
 - **Okänd valuta** i `[pris]` (t.ex. USD): beloppet visas utan omräkning. Saknas `belopp`: tom sträng.
 - **Aktivering** schemalägger den nattliga hämtningen och en engångshämtning direkt. Varningen "inga kurser"
   visas först när ett hämtningsförsök gjorts (`cv_valuta_status` finns).
@@ -106,4 +112,5 @@ eller GitHub → Cyklavandra-se → Settings → GitHub Apps → Claude → Conf
 
 ## Historik
 
+- 1.1.0: tyska, spanska och katalanska (text och talformat), fält för informationsraden per WPML-språk.
 - 1.0.0 släpptes 2026-12-17 (https://github.com/Cyklavandra-se/cv-valuta/releases/tag/v1.0.0).

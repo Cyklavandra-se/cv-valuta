@@ -123,6 +123,28 @@ check( 'info fi → engelska', strpos( cv_valuta_info_text( 'SEK', 'fi', 'parent
 check( 'info en under', strpos( cv_valuta_info_text( 'SEK', 'en', 'under' ), 'below the price' ) !== false, true );
 check( 'info egen text', cv_valuta_info_text( 'SEK', 'en', 'parentes', array( 'en' => array( 'parentes' => 'Paid in {valuta}.' ) ) ), 'Paid in SEK.' );
 
+// Tyska, spanska och katalanska (1.1.0).
+check( 'de → EUR', cv_valuta_visitor_currency( 'de', $map ), 'EUR' );
+check( 'de SEK', cv_valuta_format( 12950, 'SEK', 'de' ), n( '12.950~SEK' ) );
+check( 'de EUR', cv_valuta_format( 1130, 'EUR', 'de' ), n( '1.130~€' ) );
+check( 'es EUR', cv_valuta_format( 1130, 'EUR', 'es' ), n( '1.130~€' ) );
+check( 'ca NOK', cv_valuta_format( 14500, 'NOK', 'ca' ), n( '14.500~NOK' ) );
+check( 'de_DE EUR', cv_valuta_format( 1130, 'EUR', 'de_DE' ), n( '1.130~€' ) );
+check( 'fr oförändrat', cv_valuta_format( 1130, 'EUR', 'fr' ), n( '1~130~€' ) );
+$p = cv_valuta_build( 12950, 'SEK', 'de', $map, $rates, $round );
+check( 'svensk resa de', $p['price'] . ' ' . $p['conversion'], n( '12.950~SEK ≈~1.180~€' ) );
+$p = cv_valuta_build( 14500, 'NOK', 'es', $map, $rates, $round );
+check( 'norsk resa es', $p['conversion'], n( '≈~1.260~€' ) );
+check( 'info de', cv_valuta_info_text( 'SEK', 'de', 'parentes' ), 'Die Reise wird in SEK abgerechnet. Der Betrag in Klammern ist eine ungefähre Umrechnung zum Tageskurs der Europäischen Zentralbank.' );
+check( 'info de under', strpos( cv_valuta_info_text( 'SEK', 'de', 'under' ), 'unter dem Preis' ) !== false, true );
+check( 'info es', strpos( cv_valuta_info_text( 'NOK', 'es', 'parentes' ), 'El viaje se factura en NOK' ) === 0, true );
+check( 'info ca', strpos( cv_valuta_info_text( 'NOK', 'ca', 'under' ), 'sota el preu' ) !== false, true );
+check( 'info fr → engelska', strpos( cv_valuta_info_text( 'SEK', 'fr', 'parentes' ), 'The tour is invoiced' ) === 0, true );
+check( 'info fr egen text', cv_valuta_info_text( 'SEK', 'fr', 'parentes', array( 'fr' => array( 'parentes' => 'Facturé en {valuta}.' ) ) ), 'Facturé en SEK.' );
+check( 'info fr bara parentes ifylld → engelska under', strpos( cv_valuta_info_text( 'SEK', 'fr', 'under', array( 'fr' => array( 'parentes' => 'Facturé en {valuta}.' ) ) ), 'below the price' ) !== false, true );
+check( 'info fi → engelska', cv_valuta_info_lang( 'fi' ), 'en' );
+check( 'info nn → no', cv_valuta_info_lang( 'nn' ), 'no' );
+
 // Källor.
 $ecb = "<gesmes:Envelope><Cube><Cube time='2026-12-16'><Cube currency='USD' rate='1.05'/><Cube currency='DKK' rate='7.4612'/><Cube currency='NOK' rate='11.765'/><Cube currency='SEK' rate='10.98'/></Cube></Cube></gesmes:Envelope>";
 check( 'ECB', cv_valuta_parse_ecb( $ecb ), array( 'date' => '2026-12-16', 'rates' => array( 'SEK' => 10.98, 'NOK' => 11.765, 'DKK' => 7.4612 ) ) );

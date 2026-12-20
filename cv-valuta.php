@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Cykla & Vandra – Valuta
  * Description: Visar resans pris i resans valuta (SEK, NOK eller DKK) och en ungefärlig omräkning till besökarens valuta efter sidans WPML-språk. Kortkoderna [pris] och [pris_info]. Kurser från Europeiska centralbanken, en gång per natt.
- * Version:     1.0.0
+ * Version:     1.1.0
  * Author:      Cykla & Vandra
  * Text Domain: cv-valuta
  * Requires PHP: 8.0
@@ -25,7 +25,7 @@ if ( defined( 'CV_VALUTA_VERSION' ) ) {
 	return;
 }
 
-define( 'CV_VALUTA_VERSION', '1.0.0' );
+define( 'CV_VALUTA_VERSION', '1.1.0' );
 define( 'CV_VALUTA_FILE', __FILE__ );
 
 require_once __DIR__ . '/includes/core.php';

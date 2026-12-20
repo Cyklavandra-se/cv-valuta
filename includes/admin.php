@@ -85,9 +85,10 @@ function cv_valuta_sanitize_options( $in ) {
 
 	$builtin            = cv_valuta_default_info_texts();
 	$out['info_texter'] = array();
-	foreach ( $builtin as $l => $modes ) {
-		foreach ( $modes as $mode => $default ) {
-			$v = trim( sanitize_textarea_field( (string) ( $in['info_texter'][ $l ][ $mode ] ?? '' ) ) );
+	foreach ( array_keys( cv_valuta_info_langs() ) as $l ) {
+		foreach ( array( 'parentes', 'under' ) as $mode ) {
+			$default = $builtin[ $l ][ $mode ] ?? '';
+			$v       = trim( sanitize_textarea_field( (string) ( $in['info_texter'][ $l ][ $mode ] ?? '' ) ) );
 			// Samma som den inbyggda texten sparas inte, så att framtida ändringar i pluginen slår igenom.
 			if ( '' !== $v && $v !== $default ) {
 				$out['info_texter'][ $l ][ $mode ] = $v;
@@ -331,18 +332,16 @@ function cv_valuta_admin_page() {
 				<tr>
 					<th><?php esc_html_e( 'Informationsraden [pris_info]', 'cv-valuta' ); ?></th>
 					<td>
-						<p class="description"><?php esc_html_e( '{valuta} byts mot resans valuta. Tomt fält = inbyggd text. Finska, isländska och andra språk får den engelska texten.', 'cv-valuta' ); ?></p>
+						<p class="description"><?php esc_html_e( '{valuta} byts mot resans valuta. Tomt fält = inbyggd text. Inbyggda texter finns på svenska, norska, danska, engelska, tyska, spanska och katalanska. Ett språk utan egen text får den engelska.', 'cv-valuta' ); ?></p>
 						<?php
-						$names = array(
-							'sv' => __( 'Svenska', 'cv-valuta' ),
-							'no' => __( 'Norska', 'cv-valuta' ),
-							'da' => __( 'Danska', 'cv-valuta' ),
-							'en' => __( 'Engelska (övriga språk)', 'cv-valuta' ),
-						);
-						foreach ( cv_valuta_default_info_texts() as $l => $modes ) :
+						$builtin = cv_valuta_default_info_texts();
+						foreach ( cv_valuta_info_langs() as $l => $name ) :
 							?>
-							<h4 style="margin:14px 0 4px"><?php echo esc_html( $names[ $l ] ); ?></h4>
-							<?php foreach ( $modes as $mode => $default ) : ?>
+							<h4 style="margin:14px 0 4px"><?php echo esc_html( $name . ( isset( $builtin[ $l ] ) ? '' : ' – ' . __( 'ingen inbyggd text, engelska visas om fälten är tomma', 'cv-valuta' ) ) ); ?></h4>
+							<?php
+							foreach ( array( 'parentes', 'under' ) as $mode ) :
+								$default = $builtin[ $l ][ $mode ] ?? $builtin['en'][ $mode ];
+								?>
 								<label style="display:block;margin-bottom:6px">
 									<?php echo 'under' === $mode ? esc_html__( 'Visningsläge under', 'cv-valuta' ) : esc_html__( 'Visningsläge parentes', 'cv-valuta' ); ?><br>
 									<textarea rows="2" class="large-text" name="cv_valuta_options[info_texter][<?php echo esc_attr( $l ); ?>][<?php echo esc_attr( $mode ); ?>]" placeholder="<?php echo esc_attr( $default ); ?>"><?php echo esc_textarea( $o['info_texter'][ $l ][ $mode ] ?? '' ); ?></textarea>
@@ -362,6 +361,29 @@ function cv_valuta_admin_page() {
 		<p class="description"><?php esc_html_e( 'CSS-klasser för Avada: cv-pris, cv-pris-belopp, cv-pris-omrakning, cv-pris-under och cv-pris-info.', 'cv-valuta' ); ?></p>
 	</div>
 	<?php
+}
+
+/**
+ * Språk som kan ha en egen informationsrad: de inbyggda plus WPML:s aktiva språk (kod → namn).
+ * Norska (no, nb, nn) heter "no".
+ */
+function cv_valuta_info_langs() {
+	$names = array(
+		'sv' => __( 'Svenska', 'cv-valuta' ),
+		'no' => __( 'Norska', 'cv-valuta' ),
+		'da' => __( 'Danska', 'cv-valuta' ),
+		'en' => __( 'Engelska (och språk utan egen text)', 'cv-valuta' ),
+		'de' => __( 'Tyska', 'cv-valuta' ),
+		'es' => __( 'Spanska', 'cv-valuta' ),
+		'ca' => __( 'Katalanska', 'cv-valuta' ),
+	);
+	foreach ( cv_valuta_active_langs() as $code => $name ) {
+		$key = cv_valuta_info_lang( $code, array( strtok( $code, '-' ) => array( 'x' ) ) );
+		if ( ! isset( $names[ $key ] ) ) {
+			$names[ $key ] = $name;
+		}
+	}
+	return $names;
 }
 
 function cv_valuta_currency_select( $name, $current, $allow_default ) {

@@ -94,20 +94,42 @@ function cv_valuta_visitor_currency( $lang, $map ) {
 	return 'EUR';
 }
 
-/** Engelska använder kommatecken och €-tecknet före beloppet. */
-function cv_valuta_is_english( $lang ) {
-	return 'en' === strtok( cv_valuta_norm_lang( $lang ), '-' );
+/**
+ * Talformat per språk: tusentalsavgränsare och om €-tecknet står före beloppet.
+ * Standard (sv, no, da, fi, is och okända språk): hårt mellanslag, "1 130 €".
+ * Engelska: kommatecken, "€1,130". Tyska, spanska och katalanska: punkt, "1.130 €".
+ * Ändras i WordPress med filtret cv_valuta_talformat.
+ *
+ * @return array { tusental: string, euro_fore: bool }
+ */
+function cv_valuta_number_style( $lang ) {
+	$base   = strtok( cv_valuta_norm_lang( $lang ), '-' );
+	$styles = array(
+		'en' => array( ',', true ),
+		'de' => array( '.', false ),
+		'es' => array( '.', false ),
+		'ca' => array( '.', false ),
+	);
+	$s     = $styles[ $base ] ?? array( CV_VALUTA_NBSP, false );
+	$style = array(
+		'tusental'  => $s[0],
+		'euro_fore' => $s[1],
+	);
+	if ( function_exists( 'apply_filters' ) ) {
+		$style = apply_filters( 'cv_valuta_talformat', $style, $base );
+	}
+	return $style;
 }
 
 /**
- * Formaterar ett belopp på sidans språk, med hårda mellanslag:
- * "12 950 SEK", "1 130 €"; på engelska "12,950 SEK" och "€1,130".
+ * Formaterar ett belopp på sidans språk. Valuta och belopp binds ihop med hårt mellanslag:
+ * "12 950 SEK", "1 130 €"; engelska "12,950 SEK", "€1,130"; tyska/spanska/katalanska "12.950 SEK", "1.130 €".
  */
 function cv_valuta_format( $amount, $currency, $lang ) {
-	$en     = cv_valuta_is_english( $lang );
-	$number = number_format( (float) $amount, 0, '.', $en ? ',' : CV_VALUTA_NBSP );
+	$style  = cv_valuta_number_style( $lang );
+	$number = number_format( (float) $amount, 0, '.', (string) $style['tusental'] );
 	if ( 'EUR' === $currency ) {
-		return $en ? '€' . $number : $number . CV_VALUTA_NBSP . '€';
+		return ! empty( $style['euro_fore'] ) ? '€' . $number : $number . CV_VALUTA_NBSP . '€';
 	}
 	return $number . CV_VALUTA_NBSP . $currency;
 }
@@ -142,13 +164,19 @@ function cv_valuta_build( $amount, $currency, $lang, $map, $rates, $rounding ) {
 	return $out;
 }
 
-/** Vilken uppsättning texter ett språk använder för informationsraden: sv, no, da eller en. */
-function cv_valuta_info_lang( $lang ) {
+/**
+ * Vilken uppsättning texter ett språk använder för informationsraden: språkets egen om den finns
+ * inbyggd eller är ifylld i inställningarna, annars engelska. Norska (no, nb, nn) heter "no".
+ */
+function cv_valuta_info_lang( $lang, $custom = array() ) {
 	$base = strtok( cv_valuta_norm_lang( $lang ), '-' );
 	if ( in_array( $base, array( 'no', 'nb', 'nn' ), true ) ) {
 		return 'no';
 	}
-	return in_array( $base, array( 'sv', 'da' ), true ) ? $base : 'en';
+	if ( isset( cv_valuta_default_info_texts()[ $base ] ) || ! empty( array_filter( (array) ( $custom[ $base ] ?? array() ) ) ) ) {
+		return $base;
+	}
+	return 'en';
 }
 
 /** Inbyggda texter till [pris_info], per språk och visningsläge. */
@@ -170,6 +198,18 @@ function cv_valuta_default_info_texts() {
 			'parentes' => 'The tour is invoiced in {valuta}. The amount in brackets is an approximate conversion at the European Central Bank’s daily rate.',
 			'under'    => 'The tour is invoiced in {valuta}. The amount below the price is an approximate conversion at the European Central Bank’s daily rate.',
 		),
+		'de' => array(
+			'parentes' => 'Die Reise wird in {valuta} abgerechnet. Der Betrag in Klammern ist eine ungefähre Umrechnung zum Tageskurs der Europäischen Zentralbank.',
+			'under'    => 'Die Reise wird in {valuta} abgerechnet. Der Betrag unter dem Preis ist eine ungefähre Umrechnung zum Tageskurs der Europäischen Zentralbank.',
+		),
+		'es' => array(
+			'parentes' => 'El viaje se factura en {valuta}. El importe entre paréntesis es una conversión aproximada al tipo de cambio diario del Banco Central Europeo.',
+			'under'    => 'El viaje se factura en {valuta}. El importe debajo del precio es una conversión aproximada al tipo de cambio diario del Banco Central Europeo.',
+		),
+		'ca' => array(
+			'parentes' => 'El viatge es factura en {valuta}. L’import entre parèntesis és una conversió aproximada al tipus de canvi diari del Banc Central Europeu.',
+			'under'    => 'El viatge es factura en {valuta}. L’import sota el preu és una conversió aproximada al tipus de canvi diari del Banc Central Europeu.',
+		),
 	);
 }
 
@@ -179,10 +219,15 @@ function cv_valuta_default_info_texts() {
  * @param array $custom Egna texter i samma form som cv_valuta_default_info_texts(); tomt = inbyggd text.
  */
 function cv_valuta_info_text( $currency, $lang, $mode, $custom = array() ) {
-	$key   = cv_valuta_info_lang( $lang );
+	$key   = cv_valuta_info_lang( $lang, $custom );
 	$mode  = 'under' === $mode ? 'under' : 'parentes';
 	$texts = cv_valuta_default_info_texts();
-	$text  = ! empty( $custom[ $key ][ $mode ] ) ? $custom[ $key ][ $mode ] : $texts[ $key ][ $mode ];
+	if ( ! empty( $custom[ $key ][ $mode ] ) ) {
+		$text = $custom[ $key ][ $mode ];
+	} else {
+		// Ett språk med bara egen text för det andra läget faller tillbaka på engelska.
+		$text = $texts[ $key ][ $mode ] ?? ( ! empty( $custom['en'][ $mode ] ) ? $custom['en'][ $mode ] : $texts['en'][ $mode ] );
+	}
 	return str_replace( '{valuta}', $currency, $text );
 }
 
