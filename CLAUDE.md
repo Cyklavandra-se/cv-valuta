@@ -112,5 +112,5 @@ eller GitHub → Cyklavandra-se → Settings → GitHub Apps → Claude → Conf
 
 ## Historik
 
-- 1.1.0: tyska, spanska och katalanska (text och talformat), fält för informationsraden per WPML-språk.
+- 1.1.0 släpptes 2026-12-20 (https://github.com/Cyklavandra-se/cv-valuta/releases/tag/v1.1.0): tyska, spanska och katalanska (text och talformat), fält för informationsraden per WPML-språk.
 - 1.0.0 släpptes 2026-12-17 (https://github.com/Cyklavandra-se/cv-valuta/releases/tag/v1.0.0).
